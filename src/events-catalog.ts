@@ -15,6 +15,7 @@ export type EventCategory =
   | "reactions"
   | "voice"
   | "threads"
+  | "scheduled_events"
   | "server";
 
 export interface CatalogEntry {
@@ -112,6 +113,32 @@ export const EVENT_CATALOG: readonly CatalogEntry[] = [
     label: "Thread created",
     description: "A thread was created",
     category: "threads",
+  },
+  // Scheduled events
+  {
+    key: "scheduled_event_created",
+    label: "Scheduled event created",
+    description: "A scheduled event was created",
+    category: "scheduled_events",
+  },
+  {
+    key: "scheduled_event_updated",
+    label: "Scheduled event updated",
+    description: "A scheduled event was edited, started, or ended",
+    category: "scheduled_events",
+  },
+  {
+    key: "scheduled_event_deleted",
+    label: "Scheduled event deleted",
+    description: "A scheduled event was deleted",
+    category: "scheduled_events",
+  },
+  {
+    key: "scheduled_event_synced",
+    label: "Scheduled events (hourly sync)",
+    description:
+      "Hourly record of every scheduled event, so deletes missed while offline are caught",
+    category: "scheduled_events",
   },
   // Server (periodic snapshot, not a gateway event)
   {

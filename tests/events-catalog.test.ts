@@ -20,6 +20,10 @@ describe("events-catalog", () => {
       "reaction_added",
       "voice_channel_joined",
       "thread_created",
+      "scheduled_event_created",
+      "scheduled_event_updated",
+      "scheduled_event_deleted",
+      "scheduled_event_synced",
       "server_snapshot",
     ]) {
       expect(EVENT_KEYS).toContain(key);
@@ -34,6 +38,7 @@ describe("events-catalog", () => {
       "reactions",
       "voice",
       "threads",
+      "scheduled_events",
       "server",
     ]);
     for (const entry of EVENT_CATALOG) {
