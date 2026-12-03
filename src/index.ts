@@ -20,6 +20,7 @@ import * as members from "@/events/members.js";
 import * as messages from "@/events/messages.js";
 import * as reactions from "@/events/reactions.js";
 import * as ready from "@/events/ready.js";
+import * as scheduledEvents from "@/events/scheduledEvents.js";
 import * as threads from "@/events/threads.js";
 import * as voice from "@/events/voice.js";
 
@@ -37,6 +38,7 @@ const client = new Client({
     GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.GuildVoiceStates,
     GatewayIntentBits.GuildModeration,
+    GatewayIntentBits.GuildScheduledEvents,
   ],
   // Needed to receive events for objects that aren't in the cache (e.g. reactions
   // on old messages, members/messages the bot hasn't seen this session).
@@ -59,6 +61,7 @@ reactions.register(client);
 voice.register(client);
 threads.register(client);
 forumPosts.register(client);
+scheduledEvents.register(client);
 snapshots.register(client);
 roster.register(client);
 
@@ -87,6 +90,7 @@ async function shutdown(signal: string): Promise<void> {
   try {
     snapshots.stopSnapshots();
     roster.stopRoster();
+    scheduledEvents.stopScheduledEventSync();
     actionsServer.close();
     client.removeAllListeners();
     await client.destroy();

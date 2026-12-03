@@ -15,7 +15,7 @@ Every event is attached to a `discord_server` group keyed on the guild id, so yo
 
 ## Supported events
 
-`message_sent`, `message_edited`, `message_deleted`, `member_joined`, `member_left`, `member_banned`, `member_roster`, `reaction_added`, `reaction_removed`, `voice_channel_joined`, `voice_channel_left`, `voice_channel_moved`, `thread_created`, `server_snapshot`. Each carries `guild_*` / `channel_*` metadata (message events also carry `message_id` / `message_url`), see `src/events-catalog.ts` and the handlers in `src/events/`.
+`message_sent`, `message_edited`, `message_deleted`, `member_joined`, `member_left`, `member_banned`, `member_roster`, `reaction_added`, `reaction_removed`, `voice_channel_joined`, `voice_channel_left`, `voice_channel_moved`, `thread_created`, `scheduled_event_created`, `scheduled_event_updated`, `scheduled_event_deleted`, `scheduled_event_synced`, `server_snapshot`. Each carries `guild_*` / `channel_*` metadata (message events also carry `message_id` / `message_url`), see `src/events-catalog.ts` and the handlers in `src/events/`.
 
 ### `member_roster`
 
@@ -62,6 +62,14 @@ Worth thinking about before you turn it on:
 - Turn it back off with `capture_message_content:false`; `/ph analytics status` always shows the current state.
 
 The gate lives at the capture choke point in `src/capture.ts`, not in the event handlers, so "metadata only" is enforced in exactly one place.
+
+### Scheduled events
+
+`scheduled_event_created`, `scheduled_event_updated`, and `scheduled_event_deleted` follow a server's Discord scheduled events (the non-privileged **Guild Scheduled Events** intent). Each carries `scheduled_event_id`, `scheduled_event_name`, `scheduled_event_description`, `scheduled_start` / `scheduled_end` (ISO), `status` (`scheduled` / `active` / `completed` / `canceled`), `entity_type` (`stage_instance` / `voice` / `external`; a value Discord adds later arrives as `unknown_<n>`), `location` for external events or `channel_id` / `channel_name` otherwise, `recurrence_rule`, `user_count` when Discord sends it, and `url`. They are server-level events (`distinct_id` `server-<guild id>`) and carry no creator or subscriber data.
+
+Discord does not replay gateway events the bot missed, so a session deleted while the bot was down would otherwise look live forever. `scheduled_event_synced` closes that gap: at startup and then hourly, the bot fetches every scheduled event of each server that enabled it and sends one event per scheduled event with the same properties plus a `sync_id` shared by the whole sweep. Read it per server: a scheduled event missing from that server's newest `sync_id` no longer exists. A sweep that fails for a server (a Discord API error) sends nothing for it, so that server's newest `sync_id` stays the previous one. A server whose last scheduled event was deleted while the bot was down also sends nothing; the deleted event then stays in its last sweep, so bound reads by `scheduled_start` too.
+
+Unverified: what Discord does to a recurring event's id and `scheduled_start` once an occurrence ends. The hourly sync records whatever Discord reports, so treat the newest sweep as the source of truth for recurring events.
 
 ### `server_snapshot`
 
